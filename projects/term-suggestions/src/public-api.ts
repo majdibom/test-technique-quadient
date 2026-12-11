@@ -2,4 +2,4 @@
  * Public API Surface of term-suggestions
  */
 
-export {};
+export { getDifferenceScore } from './lib/difference-score';
