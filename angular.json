@@ -114,6 +114,7 @@
             "ci": {
               "watch": false,
               "coverage": true,
+              "coverageInclude": ["projects/demo/src/app/**/*.ts"],
               "coverageThresholds": {
                 "statements": 95,
                 "branches": 90,

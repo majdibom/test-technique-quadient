@@ -1,3 +1,36 @@
 <main>
   <h1>Suggestions de termes</h1>
+
+  <label for="term">Terme</label>
+  <input
+    #termInput
+    id="term"
+    type="search"
+    autocomplete="off"
+    spellcheck="false"
+    aria-describedby="term-hint"
+    [value]="term()"
+    (input)="term.set(termInput.value)"
+  />
+  <p id="term-hint" class="hint">
+    Les {{ numberOfSuggestions }} choix les plus proches parmi ceux de l’énoncé&nbsp;:
+    {{ choices.join(', ') }}.
+  </p>
+
+  <p role="status">
+    @if (searchedTerm() !== '') {
+      {{ suggestions().length | i18nPlural: statusMessages }}
+    }
+  </p>
+  @if (suggestions().length > 0) {
+    <ol>
+      @for (suggestion of suggestions(); track suggestion.value) {
+        <li>
+          {{ suggestion.before }}<mark>{{ suggestion.matched }}</mark
+          >{{ suggestion.after }}
+          <span class="detail">{{ suggestion.score | i18nPlural: scoreMessages }}</span>
+        </li>
+      }
+    </ol>
+  }
 </main>
