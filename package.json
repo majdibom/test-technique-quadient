@@ -7,10 +7,11 @@
     "build": "ng build term-suggestions && ng build demo",
     "test": "ng test",
     "test:ci": "ng test --configuration ci",
+    "bench": "tsc -p projects/term-suggestions/benchmark && tsx projects/term-suggestions/benchmark/suggestions.benchmark.ts",
     "lint": "ng lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify": "npm run format:check && npm run lint && npm run test:ci && npm run build",
+    "verify": "npm run format:check && npm run lint && npm run test:ci && npm run build && tsc -p projects/term-suggestions/benchmark",
     "prepare": "husky"
   },
   "private": true,
@@ -40,6 +41,7 @@
     "husky": "^9.1.7",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.72.2",
     "vitest": "^5.0.0"

@@ -20,4 +20,10 @@ module.exports = defineConfig([
       ],
     },
   },
+  {
+    files: ['**/benchmark/**/*.ts'],
+    rules: {
+      'no-console': 'off',
+    },
+  },
 ]);
