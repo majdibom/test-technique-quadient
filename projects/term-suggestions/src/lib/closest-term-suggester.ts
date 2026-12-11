@@ -1,4 +1,5 @@
 import { findClosestWindow } from './closest-window';
+import { selectFirst } from './select-first';
 import type { RankedSuggestion, TermRanker } from './term-ranker';
 import type { TermSuggester } from './term-suggester';
 
@@ -40,7 +41,7 @@ export class ClosestTermSuggester implements TermSuggester, TermRanker {
         });
       }
     }
-    return suggestions.sort(compareSuggestions).slice(0, limit);
+    return selectFirst(suggestions, limit, compareSuggestions);
   }
 }
 
