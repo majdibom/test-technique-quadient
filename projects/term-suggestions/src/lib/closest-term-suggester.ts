@@ -1,11 +1,6 @@
 import { findClosestWindow } from './closest-window';
+import type { RankedSuggestion, TermRanker } from './term-ranker';
 import type { TermSuggester } from './term-suggester';
-
-interface Candidate {
-  readonly value: string;
-  readonly score: number;
-  readonly lengthDelta: number;
-}
 
 /**
  * Ranks choices by the fewest letters to replace in their closest window, then by the smallest
@@ -14,32 +9,42 @@ interface Candidate {
  * Choices shorter than the term are never suggested, and duplicates are suggested once.
  * An empty term, or a number of suggestions below one, yields no suggestion.
  */
-export class ClosestTermSuggester implements TermSuggester {
+export class ClosestTermSuggester implements TermSuggester, TermRanker {
   getSuggestions(
     term: string,
     choices: Iterable<string>,
     numberOfSuggestions: number,
   ): readonly string[] {
+    return this.rank(term, choices, numberOfSuggestions).map((suggestion) => suggestion.value);
+  }
+
+  rank(
+    term: string,
+    choices: Iterable<string>,
+    numberOfSuggestions: number,
+  ): readonly RankedSuggestion[] {
     const limit = Math.floor(numberOfSuggestions);
     if (term.length === 0 || !(limit > 0)) {
       return [];
     }
 
-    const candidates: Candidate[] = [];
+    const suggestions: RankedSuggestion[] = [];
     for (const value of new Set(choices)) {
-      const match = findClosestWindow(term, value);
-      if (match !== null) {
-        candidates.push({ value, score: match.score, lengthDelta: value.length - term.length });
+      const closest = findClosestWindow(term, value);
+      if (closest !== null) {
+        suggestions.push({
+          value,
+          score: closest.score,
+          lengthDelta: value.length - term.length,
+          match: { start: closest.start, end: closest.start + term.length },
+        });
       }
     }
-    return candidates
-      .sort(compareCandidates)
-      .slice(0, limit)
-      .map((candidate) => candidate.value);
+    return suggestions.sort(compareSuggestions).slice(0, limit);
   }
 }
 
-function compareCandidates(a: Candidate, b: Candidate): number {
+function compareSuggestions(a: RankedSuggestion, b: RankedSuggestion): number {
   if (a.score !== b.score) {
     return a.score - b.score;
   }

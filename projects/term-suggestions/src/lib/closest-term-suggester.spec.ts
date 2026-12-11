@@ -1,6 +1,7 @@
 import fc from 'fast-check';
 import { ClosestTermSuggester } from './closest-term-suggester';
 import { findClosestWindow } from './closest-window';
+import { getDifferenceScore } from './difference-score';
 
 describe('ClosestTermSuggester', () => {
   const suggester = new ClosestTermSuggester();
@@ -24,6 +25,21 @@ describe('ClosestTermSuggester', () => {
         'agressif',
         'graisse',
       ]);
+    });
+  });
+
+  describe('ranking details', () => {
+    it('should detail the score, length difference and closest window of each suggestion', () => {
+      expect(suggester.rank('gros', statementChoices, 10)).toEqual([
+        { value: 'gros', score: 0, lengthDelta: 0, match: { start: 0, end: 4 } },
+        { value: 'gras', score: 1, lengthDelta: 0, match: { start: 0, end: 4 } },
+        { value: 'agressif', score: 1, lengthDelta: 4, match: { start: 1, end: 5 } },
+        { value: 'graisse', score: 2, lengthDelta: 3, match: { start: 0, end: 4 } },
+      ]);
+    });
+
+    it('should rank nothing for an empty term', () => {
+      expect(suggester.rank('', statementChoices, 2)).toEqual([]);
     });
   });
 
@@ -144,6 +160,32 @@ describe('ClosestTermSuggester', () => {
           for (const value of leftOut) {
             expect(suggestions.length).toBe(count);
             expect(last !== undefined && precedes(searched, last, value)).toBe(true);
+          }
+        }),
+      );
+    });
+
+    it('should suggest exactly the ranked values', () => {
+      fc.assert(
+        fc.property(term, choices, numberOfSuggestions, (searched, values, count) => {
+          const ranked = suggester.rank(searched, values, count).map(({ value }) => value);
+
+          expect(suggester.getSuggestions(searched, values, count)).toEqual(ranked);
+        }),
+      );
+    });
+
+    it('should detail a window whose differences match the score', () => {
+      fc.assert(
+        fc.property(term, choices, numberOfSuggestions, (searched, values, count) => {
+          for (const { value, score, lengthDelta, match } of suggester.rank(
+            searched,
+            values,
+            count,
+          )) {
+            expect(match.end - match.start).toBe(searched.length);
+            expect(getDifferenceScore(searched, value.slice(match.start, match.end))).toBe(score);
+            expect(lengthDelta).toBe(value.length - searched.length);
           }
         }),
       );
