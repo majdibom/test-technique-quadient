@@ -1,6 +1,7 @@
-import { I18nPluralPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { parseChoices } from './parse-choices';
+import { SuggestionList } from './suggestion-list/suggestion-list';
+import { SuggestionSettings } from './suggestion-settings/suggestion-settings';
 import { TERM_RANKER } from './term-ranker-token';
 
 const STATEMENT_EXAMPLE = {
@@ -11,7 +12,7 @@ const STATEMENT_EXAMPLE = {
 
 @Component({
   selector: 'app-root',
-  imports: [I18nPluralPipe],
+  imports: [SuggestionList, SuggestionSettings],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -21,45 +22,13 @@ export class App {
   protected readonly term = signal(STATEMENT_EXAMPLE.term);
   protected readonly choicesText = signal(STATEMENT_EXAMPLE.choices);
   protected readonly numberOfSuggestions = signal(STATEMENT_EXAMPLE.numberOfSuggestions);
-  protected readonly numberOptions = Array.from({ length: 20 }, (_, index) => index + 1);
 
   protected readonly searchedTerm = computed(() => this.term().trim().toLowerCase());
   private readonly choices = computed(() => parseChoices(this.choicesText()));
 
   protected readonly suggestions = computed(() =>
-    this.ranker
-      .rank(this.searchedTerm(), this.choices(), this.numberOfSuggestions())
-      .map(({ value, score, lengthDelta, match }) => ({
-        value,
-        score,
-        lengthDelta,
-        before: value.slice(0, match.start),
-        matched: value.slice(match.start, match.end),
-        after: value.slice(match.end),
-      })),
+    this.ranker.rank(this.searchedTerm(), this.choices(), this.numberOfSuggestions()),
   );
-
-  protected readonly statusMessages = {
-    '=0': 'Aucune suggestion',
-    '=1': 'Une suggestion',
-    other: '# suggestions',
-  };
-
-  protected readonly scoreMessages = {
-    '=0': 'contient le terme',
-    '=1': '1 lettre à remplacer',
-    other: '# lettres à remplacer',
-  };
-
-  protected readonly lengthMessages = {
-    '=0': 'même longueur',
-    '=1': '1 lettre de plus',
-    other: '# lettres de plus',
-  };
-
-  protected selectNumberOfSuggestions(value: string): void {
-    this.numberOfSuggestions.set(Number(value));
-  }
 
   protected restoreExample(): void {
     this.term.set(STATEMENT_EXAMPLE.term);

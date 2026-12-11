@@ -1,0 +1,19 @@
+<p role="status" class="status">
+  @if (term() !== '') {
+    {{ items().length | i18nPlural: statusMessages }}
+  }
+</p>
+@if (items().length > 0) {
+  <ol class="suggestions">
+    @for (item of items(); track item.value) {
+      <li>
+        {{ item.before }}<mark>{{ item.matched }}</mark
+        >{{ item.after }}
+        <p class="detail">
+          {{ item.score | i18nPlural: scoreMessages }},
+          {{ item.lengthDelta | i18nPlural: lengthMessages }}
+        </p>
+      </li>
+    }
+  </ol>
+}

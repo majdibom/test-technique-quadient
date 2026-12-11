@@ -61,6 +61,32 @@ button {
   }
 }
 
+.field {
+  margin-block-end: var(--space-6);
+
+  label {
+    display: block;
+    margin-block-end: var(--space-1);
+    font-weight: 600;
+  }
+
+  input,
+  textarea {
+    box-sizing: border-box;
+    inline-size: 100%;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+.hint {
+  margin-block: var(--space-1) 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;

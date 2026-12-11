@@ -1,0 +1,32 @@
+<div class="field">
+  <label for="choices">Choix</label>
+  <textarea
+    #choicesInput
+    id="choices"
+    rows="4"
+    spellcheck="false"
+    aria-describedby="choices-hint"
+    [value]="choicesText()"
+    (input)="choicesText.set(choicesInput.value)"
+  ></textarea>
+  <p id="choices-hint" class="hint">
+    Séparés par des virgules, des espaces ou des retours à la ligne.
+  </p>
+</div>
+
+<div class="field">
+  <label for="number-of-suggestions">Nombre de suggestions</label>
+  <select
+    #numberSelect
+    id="number-of-suggestions"
+    (change)="selectNumberOfSuggestions(numberSelect.value)"
+  >
+    @for (option of numberOptions; track option) {
+      <option [value]="option" [selected]="option === numberOfSuggestions()">
+        {{ option }}
+      </option>
+    }
+  </select>
+</div>
+
+<button type="button" (click)="restore.emit()">Rétablir l’exemple de l’énoncé</button>

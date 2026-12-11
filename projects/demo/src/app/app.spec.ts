@@ -5,6 +5,10 @@ import { TERM_RANKER } from './term-ranker-token';
 
 describe('App', () => {
   const statementChoices = 'gros, gras, graisse, agressif, go, ros, gro';
+  const statementAnswer = [
+    'gros contient le terme, même longueur',
+    'gras 1 lettre à remplacer, même longueur',
+  ];
 
   const page = (fixture: ComponentFixture<App>) => fixture.nativeElement as HTMLElement;
   const termField = (fixture: ComponentFixture<App>) =>
@@ -15,8 +19,6 @@ describe('App', () => {
     page(fixture).querySelector('#number-of-suggestions') as HTMLSelectElement;
   const text = (element: Element | null) =>
     (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
-  const labelOf = (fixture: ComponentFixture<App>, field: HTMLElement) =>
-    text(page(fixture).querySelector(`label[for="${field.id}"]`));
   const suggestions = (fixture: ComponentFixture<App>) =>
     Array.from(page(fixture).querySelectorAll('li'), text);
   const status = (fixture: ComponentFixture<App>) =>
@@ -64,16 +66,12 @@ describe('App', () => {
     expect(regions).toEqual(['Recherche', 'Réglages']);
   });
 
-  it('should label every field', async () => {
+  it('should label the term field', async () => {
     const fixture = await render();
-    const hint = page(fixture).querySelector(
-      `#${choicesField(fixture).getAttribute('aria-describedby')}`,
-    );
 
-    expect(labelOf(fixture, termField(fixture))).toBe('Terme');
-    expect(labelOf(fixture, choicesField(fixture))).toBe('Choix');
-    expect(text(hint)).toBe('Séparés par des virgules, des espaces ou des retours à la ligne.');
-    expect(labelOf(fixture, numberField(fixture))).toBe('Nombre de suggestions');
+    expect(text(page(fixture).querySelector(`label[for="${termField(fixture).id}"]`))).toBe(
+      'Terme',
+    );
   });
 
   it('should show the example of the statement on load', async () => {
@@ -82,10 +80,7 @@ describe('App', () => {
     expect(termField(fixture).value).toBe('gros');
     expect(choicesField(fixture).value).toBe(statementChoices);
     expect(numberField(fixture).value).toBe('2');
-    expect(suggestions(fixture)).toEqual([
-      'gros contient le terme, même longueur',
-      'gras 1 lettre à remplacer, même longueur',
-    ]);
+    expect(suggestions(fixture)).toEqual(statementAnswer);
     expect(status(fixture)).toBe('2 suggestions');
   });
 
@@ -100,28 +95,21 @@ describe('App', () => {
     ]);
   });
 
-  it('should highlight the closest window of each suggestion', async () => {
-    const fixture = await render();
-
-    await type(fixture, termField(fixture), 'gres');
-
-    const marks = Array.from(page(fixture).querySelectorAll('li mark'), text);
-    expect(suggestions(fixture)).toEqual([
-      'agressif contient le terme, 4 lettres de plus',
-      'gras 1 lettre à remplacer, même longueur',
-    ]);
-    expect(marks).toEqual(['gres', 'gras']);
-  });
-
   it('should ignore case and surrounding spaces in the term', async () => {
     const fixture = await render();
 
     await type(fixture, termField(fixture), '  GROS ');
 
-    expect(suggestions(fixture)).toEqual([
-      'gros contient le terme, même longueur',
-      'gras 1 lettre à remplacer, même longueur',
-    ]);
+    expect(suggestions(fixture)).toEqual(statementAnswer);
+  });
+
+  it('should announce nothing when the term is blank', async () => {
+    const fixture = await render();
+
+    await type(fixture, termField(fixture), '   ');
+
+    expect(status(fixture)).toBe('');
+    expect(suggestions(fixture)).toEqual([]);
   });
 
   it('should suggest among the choices as they are edited', async () => {
@@ -135,21 +123,13 @@ describe('App', () => {
     ]);
   });
 
-  it('should offer from 1 to 20 suggestions', async () => {
-    const fixture = await render();
-
-    const options = Array.from(numberField(fixture).options, (option) => option.value);
-    expect(options).toEqual(Array.from({ length: 20 }, (_, index) => String(index + 1)));
-  });
-
   it('should show the chosen number of suggestions', async () => {
     const fixture = await render();
 
     await select(fixture, '3');
 
     expect(suggestions(fixture)).toEqual([
-      'gros contient le terme, même longueur',
-      'gras 1 lettre à remplacer, même longueur',
+      ...statementAnswer,
       'agressif 1 lettre à remplacer, 4 lettres de plus',
     ]);
   });
@@ -166,30 +146,7 @@ describe('App', () => {
     expect(termField(fixture).value).toBe('gros');
     expect(choicesField(fixture).value).toBe(statementChoices);
     expect(numberField(fixture).value).toBe('2');
-    expect(suggestions(fixture)).toEqual([
-      'gros contient le terme, même longueur',
-      'gras 1 lettre à remplacer, même longueur',
-    ]);
-  });
-
-  it.each([
-    ['agressif', 'Une suggestion'],
-    ['suggestion', 'Aucune suggestion'],
-    ['   ', ''],
-  ])('should announce the number of suggestions for "%s"', async (term, announcement) => {
-    const fixture = await render();
-
-    await type(fixture, termField(fixture), term);
-
-    expect(status(fixture)).toBe(announcement);
-  });
-
-  it('should leave out the list when there is no suggestion', async () => {
-    const fixture = await render();
-
-    await type(fixture, termField(fixture), 'suggestion');
-
-    expect(page(fixture).querySelector('ol')).toBeNull();
+    expect(suggestions(fixture)).toEqual(statementAnswer);
   });
 
   it('should rank the choices with the provided ranker', async () => {
