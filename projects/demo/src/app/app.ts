@@ -29,9 +29,10 @@ export class App {
   protected readonly suggestions = computed(() =>
     this.ranker
       .rank(this.searchedTerm(), this.choices(), this.numberOfSuggestions())
-      .map(({ value, score, match }) => ({
+      .map(({ value, score, lengthDelta, match }) => ({
         value,
         score,
+        lengthDelta,
         before: value.slice(0, match.start),
         matched: value.slice(match.start, match.end),
         after: value.slice(match.end),
@@ -48,6 +49,12 @@ export class App {
     '=0': 'contient le terme',
     '=1': '1 lettre à remplacer',
     other: '# lettres à remplacer',
+  };
+
+  protected readonly lengthMessages = {
+    '=0': 'même longueur',
+    '=1': '1 lettre de plus',
+    other: '# lettres de plus',
   };
 
   protected selectNumberOfSuggestions(value: string): void {

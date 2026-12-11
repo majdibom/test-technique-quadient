@@ -1,68 +1,85 @@
 <main>
-  <h1>Suggestions de termes</h1>
-
-  <div class="field">
-    <label for="term">Terme</label>
-    <input
-      #termInput
-      id="term"
-      type="search"
-      autocomplete="off"
-      spellcheck="false"
-      [value]="term()"
-      (input)="term.set(termInput.value)"
-    />
-  </div>
-
-  <p role="status">
-    @if (searchedTerm() !== '') {
-      {{ suggestions().length | i18nPlural: statusMessages }}
-    }
-  </p>
-  @if (suggestions().length > 0) {
-    <ol>
-      @for (suggestion of suggestions(); track suggestion.value) {
-        <li>
-          {{ suggestion.before }}<mark>{{ suggestion.matched }}</mark
-          >{{ suggestion.after }}
-          <span class="detail">{{ suggestion.score | i18nPlural: scoreMessages }}</span>
-        </li>
-      }
-    </ol>
-  }
-
-  <h2>Réglages</h2>
-
-  <div class="field">
-    <label for="choices">Choix</label>
-    <textarea
-      #choicesInput
-      id="choices"
-      rows="3"
-      spellcheck="false"
-      aria-describedby="choices-hint"
-      [value]="choicesText()"
-      (input)="choicesText.set(choicesInput.value)"
-    ></textarea>
-    <p id="choices-hint" class="hint">
-      Séparés par des virgules, des espaces ou des retours à la ligne.
+  <header class="intro">
+    <h1>Suggestions de termes</h1>
+    <p>
+      Tapez un terme&nbsp;: les choix les plus proches s’affichent, classés comme le demande
+      l’énoncé.
     </p>
-  </div>
+  </header>
 
-  <div class="field">
-    <label for="number-of-suggestions">Nombre de suggestions</label>
-    <select
-      #numberSelect
-      id="number-of-suggestions"
-      (change)="selectNumberOfSuggestions(numberSelect.value)"
-    >
-      @for (option of numberOptions; track option) {
-        <option [value]="option" [selected]="option === numberOfSuggestions()">
-          {{ option }}
-        </option>
+  <div class="panels">
+    <section class="panel" aria-labelledby="search-title">
+      <h2 id="search-title">Recherche</h2>
+
+      <div class="field">
+        <label for="term">Terme</label>
+        <input
+          #termInput
+          id="term"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          [value]="term()"
+          (input)="term.set(termInput.value)"
+        />
+      </div>
+
+      <p role="status" class="status">
+        @if (searchedTerm() !== '') {
+          {{ suggestions().length | i18nPlural: statusMessages }}
+        }
+      </p>
+      @if (suggestions().length > 0) {
+        <ol class="suggestions">
+          @for (suggestion of suggestions(); track suggestion.value) {
+            <li>
+              {{ suggestion.before }}<mark>{{ suggestion.matched }}</mark
+              >{{ suggestion.after }}
+              <p class="detail">
+                {{ suggestion.score | i18nPlural: scoreMessages }},
+                {{ suggestion.lengthDelta | i18nPlural: lengthMessages }}
+              </p>
+            </li>
+          }
+        </ol>
       }
-    </select>
-  </div>
+    </section>
 
-  <button type="button" (click)="restoreExample()">Rétablir l’exemple de l’énoncé</button>
+    <section class="panel" aria-labelledby="settings-title">
+      <h2 id="settings-title">Réglages</h2>
+
+      <div class="field">
+        <label for="choices">Choix</label>
+        <textarea
+          #choicesInput
+          id="choices"
+          rows="4"
+          spellcheck="false"
+          aria-describedby="choices-hint"
+          [value]="choicesText()"
+          (input)="choicesText.set(choicesInput.value)"
+        ></textarea>
+        <p id="choices-hint" class="hint">
+          Séparés par des virgules, des espaces ou des retours à la ligne.
+        </p>
+      </div>
+
+      <div class="field">
+        <label for="number-of-suggestions">Nombre de suggestions</label>
+        <select
+          #numberSelect
+          id="number-of-suggestions"
+          (change)="selectNumberOfSuggestions(numberSelect.value)"
+        >
+          @for (option of numberOptions; track option) {
+            <option [value]="option" [selected]="option === numberOfSuggestions()">
+              {{ option }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <button type="button" (click)="restoreExample()">Rétablir l’exemple de l’énoncé</button>
+    </section>
+  </div>
 </main>

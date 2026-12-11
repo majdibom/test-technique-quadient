@@ -44,10 +44,24 @@ describe('App', () => {
     await fixture.whenStable();
   }
 
-  it('should render the page title', async () => {
+  it('should introduce the page', async () => {
     const fixture = await render();
+    const introduction = page(fixture).querySelector('h1 + p');
 
     expect(text(page(fixture).querySelector('h1'))).toBe('Suggestions de termes');
+    expect(text(introduction)).toBe(
+      'Tapez un terme : les choix les plus proches s’affichent, classés comme le demande l’énoncé.',
+    );
+    expect(introduction?.textContent).toContain('terme :');
+  });
+
+  it('should group the search and the settings in labelled regions', async () => {
+    const fixture = await render();
+
+    const regions = Array.from(page(fixture).querySelectorAll('section'), (section) =>
+      text(page(fixture).querySelector(`#${section.getAttribute('aria-labelledby')}`)),
+    );
+    expect(regions).toEqual(['Recherche', 'Réglages']);
   });
 
   it('should label every field', async () => {
@@ -68,7 +82,10 @@ describe('App', () => {
     expect(termField(fixture).value).toBe('gros');
     expect(choicesField(fixture).value).toBe(statementChoices);
     expect(numberField(fixture).value).toBe('2');
-    expect(suggestions(fixture)).toEqual(['gros contient le terme', 'gras 1 lettre à remplacer']);
+    expect(suggestions(fixture)).toEqual([
+      'gros contient le terme, même longueur',
+      'gras 1 lettre à remplacer, même longueur',
+    ]);
     expect(status(fixture)).toBe('2 suggestions');
   });
 
@@ -78,8 +95,8 @@ describe('App', () => {
     await type(fixture, termField(fixture), 'graisse');
 
     expect(suggestions(fixture)).toEqual([
-      'graisse contient le terme',
-      'agressif 4 lettres à remplacer',
+      'graisse contient le terme, même longueur',
+      'agressif 4 lettres à remplacer, 1 lettre de plus',
     ]);
   });
 
@@ -90,8 +107,8 @@ describe('App', () => {
 
     const marks = Array.from(page(fixture).querySelectorAll('li mark'), text);
     expect(suggestions(fixture)).toEqual([
-      'agressif contient le terme',
-      'gras 1 lettre à remplacer',
+      'agressif contient le terme, 4 lettres de plus',
+      'gras 1 lettre à remplacer, même longueur',
     ]);
     expect(marks).toEqual(['gres', 'gras']);
   });
@@ -101,7 +118,10 @@ describe('App', () => {
 
     await type(fixture, termField(fixture), '  GROS ');
 
-    expect(suggestions(fixture)).toEqual(['gros contient le terme', 'gras 1 lettre à remplacer']);
+    expect(suggestions(fixture)).toEqual([
+      'gros contient le terme, même longueur',
+      'gras 1 lettre à remplacer, même longueur',
+    ]);
   });
 
   it('should suggest among the choices as they are edited', async () => {
@@ -109,7 +129,10 @@ describe('App', () => {
 
     await type(fixture, choicesField(fixture), 'Grue, gris\ngros');
 
-    expect(suggestions(fixture)).toEqual(['gros contient le terme', 'gris 1 lettre à remplacer']);
+    expect(suggestions(fixture)).toEqual([
+      'gros contient le terme, même longueur',
+      'gris 1 lettre à remplacer, même longueur',
+    ]);
   });
 
   it('should offer from 1 to 20 suggestions', async () => {
@@ -125,9 +148,9 @@ describe('App', () => {
     await select(fixture, '3');
 
     expect(suggestions(fixture)).toEqual([
-      'gros contient le terme',
-      'gras 1 lettre à remplacer',
-      'agressif 1 lettre à remplacer',
+      'gros contient le terme, même longueur',
+      'gras 1 lettre à remplacer, même longueur',
+      'agressif 1 lettre à remplacer, 4 lettres de plus',
     ]);
   });
 
@@ -143,7 +166,10 @@ describe('App', () => {
     expect(termField(fixture).value).toBe('gros');
     expect(choicesField(fixture).value).toBe(statementChoices);
     expect(numberField(fixture).value).toBe('2');
-    expect(suggestions(fixture)).toEqual(['gros contient le terme', 'gras 1 lettre à remplacer']);
+    expect(suggestions(fixture)).toEqual([
+      'gros contient le terme, même longueur',
+      'gras 1 lettre à remplacer, même longueur',
+    ]);
   });
 
   it.each([
@@ -183,6 +209,6 @@ describe('App', () => {
       ['gros', 'gras', 'graisse', 'agressif', 'go', 'ros', 'gro'],
       2,
     );
-    expect(suggestions(fixture)).toEqual(['fake 3 lettres à remplacer']);
+    expect(suggestions(fixture)).toEqual(['fake 3 lettres à remplacer, même longueur']);
   });
 });
