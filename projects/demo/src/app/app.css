@@ -4,16 +4,40 @@ main {
   padding: 2rem 1rem;
 }
 
+h2 {
+  margin-block-start: 2.5rem;
+}
+
+.field {
+  margin-block-end: 1.5rem;
+}
+
 label {
   display: block;
   font-weight: 600;
 }
 
-input {
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
+input,
+textarea {
   box-sizing: border-box;
   inline-size: 100%;
   padding: 0.5rem;
-  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+select,
+button {
+  padding: 0.25rem 0.75rem;
 }
 
 .hint,
@@ -22,7 +46,7 @@ input {
 }
 
 .hint {
-  margin-block: 0.25rem 1.5rem;
+  margin-block: 0.25rem 0;
 }
 
 li + li {

@@ -1,6 +1,13 @@
 import { I18nPluralPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { parseChoices } from './parse-choices';
 import { TERM_RANKER } from './term-ranker-token';
+
+const STATEMENT_EXAMPLE = {
+  term: 'gros',
+  choices: 'gros, gras, graisse, agressif, go, ros, gro',
+  numberOfSuggestions: 2,
+};
 
 @Component({
   selector: 'app-root',
@@ -11,15 +18,17 @@ import { TERM_RANKER } from './term-ranker-token';
 export class App {
   private readonly ranker = inject(TERM_RANKER);
 
-  protected readonly choices = ['gros', 'gras', 'graisse', 'agressif', 'go', 'ros', 'gro'];
-  protected readonly numberOfSuggestions = 2;
-  protected readonly term = signal('gros');
+  protected readonly term = signal(STATEMENT_EXAMPLE.term);
+  protected readonly choicesText = signal(STATEMENT_EXAMPLE.choices);
+  protected readonly numberOfSuggestions = signal(STATEMENT_EXAMPLE.numberOfSuggestions);
+  protected readonly numberOptions = Array.from({ length: 20 }, (_, index) => index + 1);
 
   protected readonly searchedTerm = computed(() => this.term().trim().toLowerCase());
+  private readonly choices = computed(() => parseChoices(this.choicesText()));
 
   protected readonly suggestions = computed(() =>
     this.ranker
-      .rank(this.searchedTerm(), this.choices, this.numberOfSuggestions)
+      .rank(this.searchedTerm(), this.choices(), this.numberOfSuggestions())
       .map(({ value, score, match }) => ({
         value,
         score,
@@ -40,4 +49,14 @@ export class App {
     '=1': '1 lettre à remplacer',
     other: '# lettres à remplacer',
   };
+
+  protected selectNumberOfSuggestions(value: string): void {
+    this.numberOfSuggestions.set(Number(value));
+  }
+
+  protected restoreExample(): void {
+    this.term.set(STATEMENT_EXAMPLE.term);
+    this.choicesText.set(STATEMENT_EXAMPLE.choices);
+    this.numberOfSuggestions.set(STATEMENT_EXAMPLE.numberOfSuggestions);
+  }
 }
